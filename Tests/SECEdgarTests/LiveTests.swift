@@ -55,5 +55,7 @@ final class LiveTests: XCTestCase {
         let submissions = try await edgar.submissions(cik: ant.cik)
         XCTAssertFalse(submissions.filings.isEmpty)
         XCTAssertNotNil(submissions.filings.first?.url)
+        let facts = try await edgar.facts(cik: ant.cik)
+        XCTAssertEqual(facts.cik, ant.cik)
     }
 }

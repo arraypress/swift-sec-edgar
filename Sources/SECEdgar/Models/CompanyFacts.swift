@@ -102,6 +102,22 @@ struct RawFacts: Decodable {
     let cik: Int
     let entityName: String
     let facts: [String: [String: RawConcept]]?
+
+    private enum CodingKeys: String, CodingKey { case cik, entityName, facts }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        // A number for Apple, a string for Anthropic — the same endpoint.
+        if let number = try? c.decode(Int.self, forKey: .cik) {
+            cik = number
+        } else if let text = try? c.decode(String.self, forKey: .cik), let number = Int(text) {
+            cik = number
+        } else {
+            throw DecodingError.dataCorruptedError(forKey: .cik, in: c, debugDescription: "cik is neither a number nor a numeric string")
+        }
+        entityName = (try? c.decode(String.self, forKey: .entityName)) ?? ""
+        facts = try c.decodeIfPresent([String: [String: RawConcept]].self, forKey: .facts)
+    }
 }
 
 extension CompanyFacts {

@@ -83,7 +83,7 @@ final class SECEdgarTests: XCTestCase {
 
     /// Anthropic two weeks after listing: filing-fee facts only.
     private let anthropicFacts = """
-    { "cik": 2130357, "entityName": "Anthropic, PBC", "facts": { "ffd": { "NetFeeAmt": { "label": "", "units": { "USD": [
+    { "cik": "2130357", "entityName": "Anthropic, PBC", "facts": { "ffd": { "NetFeeAmt": { "label": "", "units": { "USD": [
       {"end":"2026-10-20","val":87000,"fy":null,"fp":null,"form":"S-1","filed":"2026-10-26"} ] } } } } }
     """
 
@@ -185,6 +185,7 @@ final class SECEdgarTests: XCTestCase {
     func testANewListingHasNoFinancialsAndSaysSo() throws {
         let facts = CompanyFacts(raw: try JSONDecoder().decode(RawFacts.self, from: Data(anthropicFacts.utf8)))
         XCTAssertEqual(facts.name, "Anthropic, PBC")
+        XCTAssertEqual(facts.cik, 2130357, "sent as a STRING for this filer, a number for Apple")
         XCTAssertFalse(facts.hasFinancials)
         let f = Fundamentals(facts)
         XCTAssertNil(f.revenue)
